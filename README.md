@@ -1,3 +1,50 @@
+## Overview
+This document outlines the major bugs that were discovered and resolved in the
+Scheduling App
+---
+## Critical Fixes Implemented
+
+### 1. Duplicate Function Invocation in Client
+
+**File**: `/var/www/expert-test/src/components/LeadCaptureForm.tsx`
+**Severity**: Critical
+**Status**: Fixed
+
+#### Problem
+The lead form submission handler called the send-confirmation function twice, causing redundant requests.
+
+#### Root Cause
+Duplicate calls were made in the form submission handler.
+
+#### Fix
+Removed the duplicate invocation, keeping a single call with improved error logging.
+
+#### Impact
+- ✅ Reduced unnecessary load on the email service
+- ✅ Prevented users from receiving duplicate confirmation emails
+- ✅ Improved overall system performance and reliability
+---
+
+### 2. Leads Not Saved to Database
+
+**File**: `/var/www/expert-test/src/components/LeadCaptureForm.tsx`
+**Severity**: High
+**Status**: ✅ Fixed
+
+#### Problem
+Leads were only stored in local state and not persisted in the Supabase database.
+
+#### Root Cause
+Missing database insertion logic in the form submission handler.
+
+#### Fix
+Added code to insert lead data into the leads table in Supabase before sending the confirmation email. Errors during insertion are logged.
+
+#### Impact
+- ✅ Reliable lead data persistence ensuring no loss of submitted leads
+- ✅ Enables accurate lead tracking and reporting
+---
+
 # Welcome to your Lovable project
 
 ## Project info

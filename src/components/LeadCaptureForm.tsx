@@ -27,23 +27,24 @@ export const LeadCaptureForm = () => {
 
     if (errors.length === 0) {
       // Save to database
-try {
-  const { error: emailError } = await supabase.functions.invoke('send-confirmation', {
-    body: {
-      name: formData.name,
-      email: formData.email,
-      industry: formData.industry,
-    },
-  });
-
-  if (emailError) {
-    console.error('Error sending confirmation email:', emailError);
-  } else {
-    console.log('Confirmation email sent successfully');
-  }
-} catch (emailError) {
-  console.error('Error calling email function:', emailError);
-}
+      try {
+        const { data, error } = await supabase.from('leads').insert([
+          {
+            name: formData.name,
+            email: formData.email,
+            industry: formData.industry,
+            submitted_at: new Date().toISOString(),
+          },
+        ]);
+        if (error) {
+          console.error('Error saving lead to database:', error);
+          return;
+        }
+        console.log('Lead saved to database:', data);
+      } catch (dbError) {
+        console.error('Unexpected error saving lead:', dbError);
+        return;
+      }
 
       // Send confirmation email
       try {
@@ -68,7 +69,7 @@ try {
         name: formData.name,
         email: formData.email,
         industry: formData.industry,
-        submitted_at: new Date().toISOString(), 
+        submitted_at: new Date().toISOString(),
       };
       setLeads([...leads, lead]);
       setSubmitted(true);
